@@ -612,9 +612,21 @@ function DualCalendarGrid({ currentDate, tasks, events, onDayClick, selectedDate
 
           const primaryNum = isJalaliPrimary ? formatJalali(day, 'd') : format(day, 'd');
           const secondaryNum = isJalaliPrimary ? format(day, 'd') : formatJalali(day, 'd');
+          const ariaParts = [
+            isJalaliPrimary ? formatJalali(day, 'dd MMMM yyyy') : format(day, 'dd MMMM yyyy'),
+            isToday ? 'امروز' : '',
+            tList.length ? `${tList.length} وظیفه` : '',
+            eList.length ? `${eList.length} رویداد` : '',
+          ].filter(Boolean);
 
           return (
-            <button key={day.toISOString()} onClick={() => onDayClick(day)}
+            <button
+              key={day.toISOString()}
+              type="button"
+              onClick={() => onDayClick(day)}
+              aria-label={ariaParts.join(' — ')}
+              aria-pressed={Boolean(isSel)}
+              aria-current={isToday ? 'date' : undefined}
               style={{
                 display: 'flex', flexDirection: 'column', alignItems: 'center',
                 justify: 'center', gap: 1, padding: '6px 2px', borderRadius: 10, cursor: 'pointer',
@@ -624,17 +636,17 @@ function DualCalendarGrid({ currentDate, tasks, events, onDayClick, selectedDate
                 fontFamily: 'inherit', transition: 'all 150ms',
               }}>
               {/* Primary Date Number */}
-              <span style={{ fontSize: '0.9rem', fontWeight: isToday ? 800 : 600, color: isToday ? 'var(--color-primary-500)' : 'var(--text-primary)' }}>
+              <span aria-hidden="true" style={{ fontSize: '0.9rem', fontWeight: isToday ? 800 : 600, color: isToday ? 'var(--color-primary-500)' : 'var(--text-primary)' }}>
                 {primaryNum}
               </span>
 
               {/* Secondary Date Number (Alternative) */}
-              <span style={{ fontSize: '0.65rem', fontWeight: 500, color: textFaint, marginTop: -2 }}>
+              <span aria-hidden="true" style={{ fontSize: '0.65rem', fontWeight: 500, color: textFaint, marginTop: -2 }}>
                 {secondaryNum}
               </span>
 
               {/* Event & Task indicator dots */}
-              <div style={{ display: 'flex', gap: 2, flexWrap: 'wrap', justifyContent: 'center', minHeight: 6, marginTop: 2 }}>
+              <div aria-hidden="true" style={{ display: 'flex', gap: 2, flexWrap: 'wrap', justifyContent: 'center', minHeight: 6, marginTop: 2 }}>
                 {tList.slice(0, 2).map((t, i) => (
                   <span key={`t${i}`} style={{ width: 4, height: 4, borderRadius: '50%', background: catColorMap[t.category] || CAT_COLOR[t.category] || 'var(--color-primary-500)' }} />
                 ))}
@@ -707,10 +719,10 @@ export default function CalendarView() {
       {/* Unified Calendar Grid Card */}
       <div className="surface" style={{ padding: 16 }}>
         {/* Navigation bar */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <button onClick={nextMonth} className="btn btn-icon btn-ghost btn-sm" title="ماه بعدی"><ChevronRight size={18} /></button>
-          <button onClick={() => setCurrentDate(new Date())} className="btn btn-ghost btn-sm" style={{ fontSize: '0.8rem', fontWeight: 600 }}>امروز</button>
-          <button onClick={prevMonth} className="btn btn-icon btn-ghost btn-sm" title="ماه قبلی"><ChevronLeft size={18} /></button>
+        <div role="group" aria-label="جابجایی بین ماه‌های تقویم" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+          <button type="button" onClick={nextMonth} className="btn btn-icon btn-ghost btn-sm" aria-label="ماه بعدی" title="ماه بعدی"><ChevronRight size={18} aria-hidden="true" /></button>
+          <button type="button" onClick={() => setCurrentDate(new Date())} className="btn btn-ghost btn-sm" aria-label="بازگشت به امروز" style={{ fontSize: '0.8rem', fontWeight: 600 }}>امروز</button>
+          <button type="button" onClick={prevMonth} className="btn btn-icon btn-ghost btn-sm" aria-label="ماه قبلی" title="ماه قبلی"><ChevronLeft size={18} aria-hidden="true" /></button>
         </div>
 
         {/* Dual Calendar Grid */}

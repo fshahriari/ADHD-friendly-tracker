@@ -20,22 +20,30 @@ const ENERGY_OPTS = [
 function EnergySelector() {
   const { energyLevel, setEnergyLevel } = useSettingsStore();
   return (
-    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-      {ENERGY_OPTS.map((o) => (
-        <button key={o.v} onClick={() => setEnergyLevel(o.v)}
-          style={{
-            flex: 1, minWidth: 90, padding: '12px 8px', borderRadius: 12, border: '1.5px solid',
-            cursor: 'pointer', fontFamily: 'inherit', textAlign: 'center', transition: 'all 150ms',
-            background: energyLevel === o.v ? 'rgba(var(--accent-glow-rgb), 0.25)' : 'transparent',
-            borderColor: energyLevel === o.v ? 'var(--color-primary-500)' : '#2f2258',
-            color: energyLevel === o.v ? 'var(--text-primary)' : 'var(--text-muted)',
-            boxShadow: energyLevel === o.v ? '0 2px 10px rgba(var(--accent-glow-rgb),0.2)' : 'none',
-          }}>
-          <div style={{ fontSize: '1.4rem', marginBottom: 4 }}>{o.icon}</div>
-          <div style={{ fontSize: '0.8rem', fontWeight: 700 }}>{o.label}</div>
-          <div style={{ fontSize: '0.68rem', marginTop: 2, color: 'var(--text-muted)' }}>{o.desc}</div>
-        </button>
-      ))}
+    <div role="group" aria-label="انتخاب سطح انرژی امروز" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+      {ENERGY_OPTS.map((o) => {
+        const active = energyLevel === o.v;
+        return (
+          <button
+            key={o.v}
+            type="button"
+            onClick={() => setEnergyLevel(o.v)}
+            aria-pressed={active}
+            style={{
+              flex: 1, minWidth: 90, padding: '12px 8px', borderRadius: 12, border: '1.5px solid',
+              cursor: 'pointer', fontFamily: 'inherit', textAlign: 'center', transition: 'all 150ms',
+              background: active ? 'rgba(var(--accent-glow-rgb), 0.25)' : 'transparent',
+              borderColor: active ? 'var(--color-primary-500)' : '#2f2258',
+              color: active ? 'var(--text-primary)' : 'var(--text-muted)',
+              boxShadow: active ? '0 2px 10px rgba(var(--accent-glow-rgb),0.2)' : 'none',
+            }}
+          >
+            <div aria-hidden="true" style={{ fontSize: '1.4rem', marginBottom: 4 }}>{o.icon}</div>
+            <div style={{ fontSize: '0.8rem', fontWeight: 700 }}>{o.label}</div>
+            <div style={{ fontSize: '0.68rem', marginTop: 2, color: 'var(--text-muted)' }}>{o.desc}</div>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -120,40 +128,42 @@ export default function Dashboard() {
       </div>
 
       {/* Energy selector */}
-      <section style={{ marginBottom: 20 }}>
-        <h2 className="section-title">⚡ امروز چقدر انرژی داری؟</h2>
+      <section aria-labelledby="energy-heading" style={{ marginBottom: 20 }}>
+        <h2 id="energy-heading" className="section-title"><span aria-hidden="true">⚡ </span>امروز چقدر انرژی داری؟</h2>
         <EnergySelector />
       </section>
 
       {/* Stats */}
-      <section style={{ marginBottom: 20 }}>
+      <section aria-label="آمار پیشرفت وظایف" style={{ marginBottom: 20 }}>
         <StatsBar tasks={tasks} />
       </section>
 
       {/* Focus now hero */}
       {topTask && timerState === TIMER_STATES.IDLE && (
-        <div className="surface-glass animate-slide-up" style={{ padding: '16px 20px', marginBottom: 20, borderColor: 'rgba(var(--accent-glow-rgb),0.3)' }}>
-          <div style={{ fontSize: '0.75rem', color: 'var(--color-primary-500)', fontWeight: 700, marginBottom: 6 }}>🎯 مهم‌ترین وظیفه الان</div>
+        <section aria-label="مهم‌ترین وظیفه الان" className="surface-glass animate-slide-up" style={{ padding: '16px 20px', marginBottom: 20, borderColor: 'rgba(var(--accent-glow-rgb),0.3)' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--color-primary-500)', fontWeight: 700, marginBottom: 6 }}>
+            <span aria-hidden="true">🎯 </span>مهم‌ترین وظیفه الان
+          </div>
           <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 12 }}>{topTask.title}</div>
           <Button variant="primary" onClick={() => { startFocus(topTask.id, topTask.estimatedMinutes); navigate('/focus'); }}>
-            <Focus size={16} /> شروع تمرکز
+            <Focus size={16} aria-hidden="true" /> شروع تمرکز
           </Button>
-        </div>
+        </section>
       )}
 
       {/* AI Auto-schedule */}
-      <div style={{ marginBottom: 16, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <Button variant="ai" size="sm" onClick={handleAutoSchedule} disabled={scheduling}>
-          {scheduling ? '⏳ در حال زمان‌بندی...' : <><Zap size={14} /> زمان‌بندی خودکار روز</>}
+      <div role="group" aria-label="ابزارهای سریع" style={{ marginBottom: 16, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <Button variant="ai" size="sm" onClick={handleAutoSchedule} disabled={scheduling} aria-busy={scheduling}>
+          {scheduling ? '⏳ در حال زمان‌بندی...' : <><Zap size={14} aria-hidden="true" /> زمان‌بندی خودکار روز</>}
         </Button>
         <Button variant="ghost" size="sm" onClick={() => navigate('/brain-dump')}>
-          <Brain size={14} /> تخلیه ذهن
+          <Brain size={14} aria-hidden="true" /> تخلیه ذهن
         </Button>
       </div>
 
       {/* Task list */}
-      <section>
-        <h2 className="section-title">📋 وظایف</h2>
+      <section aria-labelledby="tasks-heading">
+        <h2 id="tasks-heading" className="section-title"><span aria-hidden="true">📋 </span>وظایف</h2>
         <TaskList />
       </section>
     </div>

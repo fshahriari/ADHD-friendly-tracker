@@ -241,7 +241,11 @@ export default function BrainDump() {
 
       {/* Main Textarea input */}
       <div className="surface" style={{ padding: 16, position: 'relative' }}>
+        <label htmlFor="brain-dump-textarea" className="sr-only">
+          متن تخلیه ذهن، ایده یا وظیفه
+        </label>
         <textarea
+          id="brain-dump-textarea"
           ref={textareaRef}
           className="input"
           placeholder={PLACEHOLDER}
@@ -254,6 +258,15 @@ export default function BrainDump() {
             direction: 'rtl', textAlign: 'right',
           }}
         />
+
+        {/* Visual + screen-reader status for voice recording */}
+        <div role="status" aria-live="polite" className={isListening ? '' : 'sr-only'} style={isListening ? {
+          marginTop: 8, padding: '6px 12px', borderRadius: 8,
+          background: 'rgba(244, 63, 94, 0.14)', border: '1px solid rgba(244, 63, 94, 0.4)',
+          color: '#fb7185', fontSize: '0.8rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6,
+        } : undefined}>
+          {isListening ? '● در حال گوش دادن به صدای شما... (برای توقف دوباره کلیک کنید)' : ''}
+        </div>
 
         {/* Action bar */}
         <div style={{
@@ -268,15 +281,18 @@ export default function BrainDump() {
         }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <button
+              type="button"
               onClick={toggleVoice}
+              aria-pressed={isListening}
+              aria-label={isListening ? 'توقف ضبط صوتی' : 'شروع ورودی صوتی فارسی'}
               className={`btn btn-icon ${isListening ? 'btn-danger animate-pulse' : 'btn-ghost'}`}
               title={isListening ? 'توقف ضبط صوتی' : 'شروع ورودی صوتی (فارسی)'}>
-              {isListening ? <MicOff size={18} /> : <Mic size={18} />}
+              {isListening ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
             </button>
 
             {text && (
-              <button onClick={() => setText('')} className="btn btn-icon btn-ghost" title="پاک کردن متن">
-                <Trash2 size={18} />
+              <button type="button" onClick={() => setText('')} className="btn btn-icon btn-ghost" aria-label="پاک کردن متن" title="پاک کردن متن">
+                <Trash2 size={18} aria-hidden="true" />
               </button>
             )}
 
@@ -287,13 +303,13 @@ export default function BrainDump() {
               disabled={!text.trim()}
               title="ذخیره مستقیم به عنوان ایده یا یادداشت بدون نیاز به تحلیل هوش مصنوعی"
               style={{ fontSize: '0.8rem', padding: '6px 12px', gap: 6 }}>
-              <Lightbulb size={15} color="#eab308" />
+              <Lightbulb size={15} color="#eab308" aria-hidden="true" />
               ثبت سریع ایده
             </Button>
           </div>
 
-          <Button variant="ai" onClick={handleAnalyze} disabled={isAnalyzing || !text.trim()}>
-            {isAnalyzing ? <Spinner size={16} /> : <Sparkles size={16} />}
+          <Button variant="ai" onClick={handleAnalyze} disabled={isAnalyzing || !text.trim()} aria-busy={isAnalyzing}>
+            {isAnalyzing ? <Spinner size={16} /> : <Sparkles size={16} aria-hidden="true" />}
             {isAnalyzing ? 'در حال تحلیل کوچ...' : 'تحلیل و پیشنهاد کوچ'}
           </Button>
         </div>
@@ -709,26 +725,32 @@ export default function BrainDump() {
 
                 <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                   <button
+                    type="button"
                     onClick={() => handleConvertIdeaToTask(dump)}
                     className="btn btn-icon btn-ghost"
+                    aria-label="تبدیل یادداشت به وظیفه در پلنر"
                     title="تبدیل به وظیفه در پلنر"
                     style={{ color: '#8b5cf6' }}>
-                    <Plus size={16} />
+                    <Plus size={16} aria-hidden="true" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       navigator.clipboard.writeText(dump.text);
                       toast('متن کپی شد 📋');
                     }}
                     className="btn btn-icon btn-ghost"
+                    aria-label="کپی متن یادداشت"
                     title="کپی متن">
-                    <Copy size={15} />
+                    <Copy size={15} aria-hidden="true" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => handleDeleteSavedDump(dump.id)}
                     className="btn btn-icon btn-ghost text-danger"
+                    aria-label="حذف یادداشت"
                     title="حذف یادداشت">
-                    <Trash2 size={15} />
+                    <Trash2 size={15} aria-hidden="true" />
                   </button>
                 </div>
               </div>
