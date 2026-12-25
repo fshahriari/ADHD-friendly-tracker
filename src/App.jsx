@@ -13,6 +13,7 @@ import { useEventStore } from './store/useEventStore';
 import { reminderService } from './lib/reminderService';
 import { calendarSyncService } from './lib/calendarSyncService';
 import { initCapacitor, isNative, setStatusBarStyle } from './lib/capacitor';
+import { applyLanguage } from './lib/i18n';
 
 function BrainDumpPage() {
   return <div className="page"><BrainDump /></div>;
@@ -72,7 +73,7 @@ class ErrorBoundary extends React.Component {
 }
 
 export default function App() {
-  const { load, theme, accentColor } = useSettingsStore();
+  const { load, theme, accentColor, language } = useSettingsStore();
   const { loadTasks, tasks } = useTaskStore();
   const { loadEvents, events } = useEventStore();
   const { user, init, loading: authLoading } = useAuthStore();
@@ -136,15 +137,16 @@ export default function App() {
     };
   }, [user]);
 
-  // Synchronize document theme and accent color
+  // Synchronize document theme, accent color, and language/direction
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme || 'dark');
     document.documentElement.setAttribute('data-accent', accentColor || 'violet');
+    applyLanguage(language || 'fa');
     // Sync native status bar style with theme
     if (isNative()) {
       setStatusBarStyle(theme === 'light' ? 'DARK' : 'LIGHT');
     }
-  }, [theme, accentColor]);
+  }, [theme, accentColor, language]);
 
   return (
     <BrowserRouter>

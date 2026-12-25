@@ -1,7 +1,57 @@
 import React from 'react';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { DEFAULT_CATEGORIES } from '../../lib/db';
+import { SUPPORTED_LANGUAGES } from '../../lib/i18n';
 export { CategoryManager, CategoryManagerModal } from './CategoryManager';
+
+// ── Language Switcher ──────────────────────────────────────────────────────
+export function LanguageSwitcher({ compact = false }) {
+  const language = useSettingsStore((s) => s.language) || 'fa';
+  const setLanguage = useSettingsStore((s) => s.setLanguage);
+
+  return (
+    <div
+      role="group"
+      aria-label="Language selector"
+      style={{
+        display: 'flex',
+        gap: 4,
+        background: 'rgba(255,255,255,0.04)',
+        border: '1px solid rgba(255,255,255,0.1)',
+        borderRadius: 10,
+        padding: 3,
+      }}
+    >
+      {SUPPORTED_LANGUAGES.map((l) => {
+        const active = language === l.code;
+        return (
+          <button
+            key={l.code}
+            type="button"
+            onClick={() => setLanguage(l.code)}
+            aria-pressed={active}
+            aria-label={l.label}
+            style={{
+              flex: compact ? 1 : 'unset',
+              padding: compact ? '5px 8px' : '6px 12px',
+              borderRadius: 7,
+              border: 'none',
+              cursor: 'pointer',
+              fontFamily: 'inherit',
+              fontSize: compact ? '0.72rem' : '0.82rem',
+              fontWeight: active ? 800 : 600,
+              background: active ? 'var(--color-primary-600)' : 'transparent',
+              color: active ? '#ffffff' : 'var(--text-secondary)',
+              transition: 'all 150ms ease',
+            }}
+          >
+            {compact ? l.short : l.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export const CATEGORY_LABELS = {
   assignment: 'کاری / پروژه',

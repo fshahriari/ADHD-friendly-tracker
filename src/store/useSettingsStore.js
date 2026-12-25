@@ -1,8 +1,10 @@
 import { create } from 'zustand';
 import { settingsDb, DEFAULT_CATEGORIES } from '../lib/db';
+import { applyLanguage } from '../lib/i18n';
 
 export const useSettingsStore = create((set, get) => ({
   ...settingsDb.get(),
+  language: settingsDb.get().language || 'fa',
   customCategories: settingsDb.get().customCategories || DEFAULT_CATEGORIES,
 
   update: (partial) => {
@@ -14,6 +16,13 @@ export const useSettingsStore = create((set, get) => ({
     if (partial.accentColor) {
       document.documentElement.setAttribute('data-accent', partial.accentColor);
     }
+    if (partial.language) {
+      applyLanguage(partial.language);
+    }
+  },
+
+  setLanguage: (language) => {
+    get().update({ language });
   },
 
   toggleTheme: () => {
@@ -69,11 +78,14 @@ export const useSettingsStore = create((set, get) => ({
 
   load: () => {
     const saved = settingsDb.get();
+    const lang = saved.language || 'fa';
     set({
       ...saved,
+      language: lang,
       customCategories: saved.customCategories || DEFAULT_CATEGORIES,
     });
     document.documentElement.setAttribute('data-theme', saved.theme || 'dark');
     document.documentElement.setAttribute('data-accent', saved.accentColor || 'violet');
+    applyLanguage(lang);
   },
 }));

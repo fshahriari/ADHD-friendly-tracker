@@ -60,6 +60,8 @@ const ACCENT_COLORS = [
 
 import { useAuthStore } from '../store/useAuthStore';
 import { LogOut } from 'lucide-react';
+import { LanguageSwitcher } from '../components/shared';
+import { getDict } from '../lib/i18n';
 
 export default function SettingsPage() {
   const settings = useSettingsStore();
@@ -203,24 +205,29 @@ export default function SettingsPage() {
   };
 
   const isDark = settings.theme === 'dark';
+  const d = getDict(settings.language || 'fa');
 
   return (
     <div className="page">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          ⚙️ تنظیمات
+          <span aria-hidden="true">⚙️</span> {d.settingsTitle}
         </h1>
         <Button variant="ghost" size="sm" onClick={logout} style={{ color: '#ef4444' }}>
-          <LogOut size={16} /> خروج از حساب
+          <LogOut size={16} aria-hidden="true" /> {d.logout}
         </Button>
       </div>
 
       {/* Appearance & Theme Accent */}
-      <Section title="ظاهر و رنگ تم" icon="🎨">
-        <Row label="حالت تاریک / روشن" desc="تغییر تم دیداری برنامه">
+      <Section title={d.appearanceTitle} icon="🎨">
+        <Row label={d.languageLabel} desc={d.languageDesc}>
+          <LanguageSwitcher />
+        </Row>
+
+        <Row label={d.themeToggleLabel} desc={d.themeToggleDesc}>
           <button onClick={settings.toggleTheme}
             style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 10, border: '1px solid #2f2258', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', color: isDark ? '#94a3b8' : '#4c4469', fontSize: '0.85rem', fontWeight: 600 }}>
-            {settings.theme === 'dark' ? <><Sun size={15} /> حالت روشن</> : <><Moon size={15} /> حالت تاریک</>}
+            {settings.theme === 'dark' ? <><Sun size={15} aria-hidden="true" /> {d.lightMode}</> : <><Moon size={15} aria-hidden="true" /> {d.darkMode}</>}
           </button>
         </Row>
 

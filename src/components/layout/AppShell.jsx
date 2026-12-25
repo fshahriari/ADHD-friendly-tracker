@@ -4,21 +4,23 @@ import { LayoutDashboard, Brain, Focus, Calendar, Settings, Timer, Menu, X } fro
 import { useTimerStore, TIMER_STATES } from '../../store/useTimerStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { hapticSelection } from '../../lib/capacitor';
+import { getDict, getDir } from '../../lib/i18n';
+import { LanguageSwitcher } from '../shared';
 
 const NAV_ITEMS = [
-  { to: '/',           icon: LayoutDashboard, label: 'داشبورد' },
-  { to: '/brain-dump', icon: Brain,            label: 'تخلیه ذهن' },
-  { to: '/focus',      icon: Focus,            label: 'تمرکز' },
-  { to: '/calendar',   icon: Calendar,         label: 'تقویم' },
-  { to: '/settings',   icon: Settings,         label: 'تنظیمات' },
+  { to: '/',           icon: LayoutDashboard, labelKey: 'dashboard' },
+  { to: '/brain-dump', icon: Brain,            labelKey: 'brainDump' },
+  { to: '/focus',      icon: Focus,            labelKey: 'focus' },
+  { to: '/calendar',   icon: Calendar,         labelKey: 'calendar' },
+  { to: '/settings',   icon: Settings,         labelKey: 'settings' },
 ];
 
-const PAGE_TITLES = {
-  '/':           'داشبورد',
-  '/brain-dump': 'تخلیه ذهن',
-  '/focus':      'تمرکز',
-  '/calendar':   'تقویم',
-  '/settings':   'تنظیمات',
+const PAGE_TITLE_KEYS = {
+  '/':           'dashboard',
+  '/brain-dump': 'brainDump',
+  '/focus':      'focus',
+  '/calendar':   'calendar',
+  '/settings':   'settings',
 };
 
 // ── Custom hook: detect if viewport is desktop (≥768px) ──────────────────
@@ -36,23 +38,25 @@ function useIsDesktop() {
 // ── Bottom Nav (Mobile) ───────────────────────────────────────────────────
 function BottomNav({ onMenuOpen }) {
   const { state, getDisplayTime } = useTimerStore();
+  const language = useSettingsStore((s) => s.language) || 'fa';
+  const d = getDict(language);
   const isActive = state === TIMER_STATES.RUNNING || state === TIMER_STATES.PAUSED;
 
   return (
-    <nav className="bottom-nav" role="navigation" aria-label="منوی اصلی">
-      {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
+    <nav className="bottom-nav" role="navigation" aria-label={d.mainNav}>
+      {NAV_ITEMS.map(({ to, icon: Icon, labelKey }) => (
         <NavLink key={to} to={to} end={to === '/'}
           onClick={() => hapticSelection()}
           className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
           {to === '/focus' && isActive ? (
             <>
-              <Timer size={20} style={{ color: '#34d399' }} />
+              <Timer size={20} style={{ color: '#34d399' }} aria-hidden="true" />
               <span style={{ color: '#34d399', fontSize: '0.65rem' }}>{getDisplayTime()}</span>
             </>
           ) : (
             <>
-              <Icon size={20} />
-              <span>{label}</span>
+              <Icon size={20} aria-hidden="true" />
+              <span>{d.nav[labelKey]}</span>
             </>
           )}
         </NavLink>
@@ -119,7 +123,8 @@ function MobileHeader({ onMenuOpen, drawerOpen, pageTitle }) {
 // ── Sidebar Content ───────────────────────────────────────────────────────
 function SidebarContent({ onClose, isDesktop }) {
   const { state, getDisplayTime } = useTimerStore();
-  const { theme, toggleTheme } = useSettingsStore();
+  const { theme, toggleTheme, language } = useSettingsStore();
+  const d = getDict(language || 'fa');
   const isTimerRunning = state === TIMER_STATES.RUNNING || state === TIMER_STATES.PAUSED;
   const isDark = theme === 'dark';
 
@@ -132,14 +137,14 @@ function SidebarContent({ onClose, isDesktop }) {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{
+          <div aria-hidden="true" style={{
             width: 36, height: 36, borderRadius: 10,
             background: 'linear-gradient(135deg, var(--color-primary-700), var(--color-primary-400))',
             display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem',
           }}>🎯</div>
           <div>
-            <div style={{ fontWeight: 800, fontSize: '0.95rem', color: isDark ? '#e2e8f0' : '#1e1b4b' }}>ردیاب ADHD</div>
-            <div style={{ fontSize: '0.7rem', color: isDark ? 'var(--color-primary-300)' : 'var(--color-primary-700)' }}>Student Tracker</div>
+            <div style={{ fontWeight: 800, fontSize: '0.95rem', color: isDark ? '#e2e8f0' : '#1e1b4b' }}>{d.appName}</div>
+            <div style={{ fontSize: '0.7rem', color: isDark ? 'var(--color-primary-300)' : 'var(--color-primary-700)' }}>{d.appSubtitle}</div>
           </div>
         </div>
 
@@ -147,7 +152,7 @@ function SidebarContent({ onClose, isDesktop }) {
         {!isDesktop && (
           <button
             onClick={onClose}
-            aria-label="بستن منو"
+            aria-label={d.closeMenu}
             style={{
               background: 'transparent', border: 'none', cursor: 'pointer',
               color: isDark ? '#94a3b8' : '#4c4469',
@@ -155,14 +160,14 @@ function SidebarContent({ onClose, isDesktop }) {
               transition: 'background 150ms',
             }}
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         )}
       </div>
 
       {/* Nav links */}
-      <nav aria-label="منوی اصلی برنامه" style={{ flex: 1, padding: '12px 10px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
+      <nav aria-label={d.mainNav} style={{ flex: 1, padding: '12px 10px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {NAV_ITEMS.map(({ to, icon: Icon, labelKey }) => (
           <NavLink key={to} to={to} end={to === '/'}
             onClick={!isDesktop ? onClose : undefined}
             style={({ isActive }) => ({
@@ -174,25 +179,29 @@ function SidebarContent({ onClose, isDesktop }) {
                 : 'transparent',
               color: isActive
                 ? (isDark ? 'var(--color-primary-400)' : 'var(--color-primary-700)')
-                : (isDark ? 'var(--text-secondary)' : 'var(--text-secondary)'),
+                : 'var(--text-secondary)',
               border: `1px solid ${isActive ? 'rgba(var(--accent-glow-rgb),0.3)' : 'transparent'}`,
             })}>
             {to === '/focus' && isTimerRunning
-              ? <><Timer size={18} color="var(--color-primary-500)" aria-hidden="true" />{label}<span style={{ fontSize: '0.72rem', color: 'var(--color-primary-500)', marginRight: 'auto' }}>{getDisplayTime()}</span></>
-              : <><Icon size={18} aria-hidden="true" />{label}</>
+              ? <><Timer size={18} color="var(--color-primary-500)" aria-hidden="true" />{d.nav[labelKey]}<span style={{ fontSize: '0.72rem', color: 'var(--color-primary-500)', marginInlineStart: 'auto' }}>{getDisplayTime()}</span></>
+              : <><Icon size={18} aria-hidden="true" />{d.nav[labelKey]}</>
             }
           </NavLink>
         ))}
       </nav>
 
-      {/* Theme toggle */}
+      {/* Language & Theme toggles */}
       <div style={{
-        padding: '16px 10px',
+        padding: '14px 10px',
         borderTop: `1px solid ${isDark ? '#1a1130' : 'rgba(var(--accent-glow-rgb),0.15)'}`,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
       }}>
+        <LanguageSwitcher compact />
         <button
           onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'}
+          aria-label={theme === 'dark' ? d.switchToLight : d.switchToDark}
           aria-pressed={theme === 'light'}
           style={{
             width: '100%', display: 'flex', alignItems: 'center', gap: 10,
@@ -203,7 +212,7 @@ function SidebarContent({ onClose, isDesktop }) {
             fontSize: '0.85rem', fontWeight: 600, transition: 'all 150ms',
           }}>
           <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
-          {theme === 'dark' ? 'حالت روشن' : 'حالت تاریک'}
+          {theme === 'dark' ? d.lightMode : d.darkMode}
         </button>
       </div>
     </>
@@ -283,8 +292,11 @@ export default function AppShell({ children }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const isDesktop = useIsDesktop();
   const location = useLocation();
+  const language = useSettingsStore((s) => s.language) || 'fa';
+  const d = getDict(language);
+  const dir = getDir(language);
 
-  const pageTitle = PAGE_TITLES[location.pathname] || 'ردیاب ADHD';
+  const pageTitle = d.nav[PAGE_TITLE_KEYS[location.pathname]] || d.appName;
 
   // Close drawer on route change (mobile nav item click)
   useEffect(() => {
@@ -300,9 +312,9 @@ export default function AppShell({ children }) {
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   return (
-    <div className="app-layout" dir="rtl">
+    <div className="app-layout" dir={dir}>
       <a href="#main-content" className="skip-link">
-        پرش به محتوای اصلی
+        {d.skipToContent}
       </a>
 
       {/* Desktop: sticky sidebar */}

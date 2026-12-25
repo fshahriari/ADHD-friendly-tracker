@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
 import { Mail, Lock, LogIn, UserPlus, HardDrive } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
-import { Button, toast } from '../components/shared';
+import { useSettingsStore } from '../store/useSettingsStore';
+import { getDict, getDir } from '../lib/i18n';
+import { Button, LanguageSwitcher, toast } from '../components/shared';
 
 export default function AuthPage() {
   const { login, register, enterGuestMode } = useAuthStore();
+  const language = useSettingsStore((s) => s.language) || 'fa';
+  const d = getDict(language);
+  const dir = getDir(language);
   
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
@@ -19,26 +24,26 @@ export default function AuthPage() {
     try {
       if (isLogin) {
         await login(email, password);
-        toast('خوش آمدید! 🎉');
+        toast(d.auth.welcome);
       } else {
         if (password !== passwordConfirm) {
-          toast('رمز عبور و تکرار آن یکسان نیستند!', { icon: '⚠️' });
+          toast(d.auth.passwordMismatch, 'warning');
           setLoading(false);
           return;
         }
         await register(email, password, passwordConfirm);
-        toast('ثبت‌نام با موفقیت انجام شد! 🎉');
+        toast(d.auth.registerSuccess);
       }
     } catch (err) {
       console.error(err);
-      toast(err.message || 'خطا در ارتباط با سرور. ایمیل یا رمز عبور اشتباه است.', { icon: '❌' });
+      toast(err.message || d.auth.authError, 'error');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{
+    <div dir={dir} style={{
       display: 'flex', justifyContent: 'center', alignItems: 'center', 
       minHeight: '100vh', width: '100vw', background: 'var(--bg-app)', padding: 20
     }}>
@@ -54,8 +59,12 @@ export default function AuthPage() {
           background: 'linear-gradient(90deg, var(--color-primary-400), var(--color-primary-600))'
         }} />
 
-        <div style={{ textAlign: 'center' }}>
-          <div style={{
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <LanguageSwitcher compact />
+        </div>
+
+        <div style={{ textAlign: 'center', marginTop: -8 }}>
+          <div aria-hidden="true" style={{
             width: 64, height: 64, borderRadius: 20,
             background: 'rgba(var(--accent-glow-rgb), 0.1)',
             display: 'flex', justifyContent: 'center', alignItems: 'center',
@@ -64,16 +73,16 @@ export default function AuthPage() {
             {isLogin ? <LogIn size={32} /> : <UserPlus size={32} />}
           </div>
           <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px' }}>
-            {isLogin ? 'ورود به دستیار' : 'ساخت حساب کاربری'}
+            {isLogin ? d.auth.loginTitle : d.auth.registerTitle}
           </h1>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0 }}>
-            {isLogin ? 'برای دسترسی به تسک‌ها و تنظیمات وارد شوید' : 'برای ذخیره ابری اطلاعات خود یک حساب بسازید'}
+            {isLogin ? d.auth.loginSubtitle : d.auth.registerSubtitle}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
-            <label htmlFor="auth-email" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>ایمیل</label>
+            <label htmlFor="auth-email" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>{d.auth.email}</label>
             <div style={{ position: 'relative' }}>
               <Mail size={16} aria-hidden="true" style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-secondary)' }} />
               <input 
@@ -91,7 +100,7 @@ export default function AuthPage() {
           </div>
 
           <div>
-            <label htmlFor="auth-password" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>رمز عبور</label>
+            <label htmlFor="auth-password" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>{d.auth.password}</label>
             <div style={{ position: 'relative' }}>
               <Lock size={16} aria-hidden="true" style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-secondary)' }} />
               <input 
@@ -111,7 +120,7 @@ export default function AuthPage() {
 
           {!isLogin && (
             <div>
-              <label htmlFor="auth-password-confirm" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>تکرار رمز عبور</label>
+              <label htmlFor="auth-password-confirm" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>{d.auth.confirmPassword}</label>
               <div style={{ position: 'relative' }}>
                 <Lock size={16} aria-hidden="true" style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-secondary)' }} />
                 <input 
@@ -131,13 +140,13 @@ export default function AuthPage() {
           )}
 
           <Button variant="primary" size="lg" type="submit" disabled={loading} style={{ marginTop: 8 }}>
-            {loading ? 'صبر کنید...' : (isLogin ? 'ورود' : 'ثبت نام')}
+            {loading ? d.auth.waiting : (isLogin ? d.auth.loginBtn : d.auth.registerBtn)}
           </Button>
         </form>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ flex: 1, height: 1, background: 'var(--border-subtle, rgba(255,255,255,0.1))' }} />
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>یا</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{d.or}</span>
           <div style={{ flex: 1, height: 1, background: 'var(--border-subtle, rgba(255,255,255,0.1))' }} />
         </div>
 
@@ -148,15 +157,15 @@ export default function AuthPage() {
             type="button"
             onClick={() => {
               enterGuestMode();
-              toast('وارد حالت محلی شدید — اطلاعات روی دستگاه شما ذخیره می‌شود 💾');
+              toast(d.auth.guestToast);
             }}
             style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
           >
-            <HardDrive size={16} />
-            ادامه بدون حساب (ذخیره محلی)
+            <HardDrive size={16} aria-hidden="true" />
+            {d.auth.guestBtn}
           </Button>
           <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textAlign: 'center', margin: 0, lineHeight: 1.5 }}>
-            بدون نیاز به ثبت‌نام یا اتصال به سرور؛ همه چیز روی همین مرورگر ذخیره می‌شود.
+            {d.auth.guestNote}
           </p>
         </div>
 
@@ -170,7 +179,7 @@ export default function AuthPage() {
               textDecoration: 'underline', textUnderlineOffset: 4
             }}
           >
-            {isLogin ? 'حساب کاربری ندارید؟ ثبت‌نام کنید' : 'قبلاً ثبت‌نام کرده‌اید؟ وارد شوید'}
+            {isLogin ? d.auth.noAccount : d.auth.hasAccount}
           </button>
         </div>
       </div>
