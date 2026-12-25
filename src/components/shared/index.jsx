@@ -60,7 +60,15 @@ export function CategoryBadge({ category, onClick, style = {} }) {
 
 // ── Priority Dot ───────────────────────────────────────────────────────────
 export function PriorityDot({ priority }) {
-  return <span className={`priority-dot priority-${priority}`} title={PRIORITY_LABELS[priority]} />;
+  const label = PRIORITY_LABELS[priority] || priority || 'نامشخص';
+  return (
+    <span
+      className={`priority-dot priority-${priority}`}
+      role="img"
+      title={`اولویت ${label}`}
+      aria-label={`اولویت ${label}`}
+    />
+  );
 }
 
 // ── Energy Badge ───────────────────────────────────────────────────────────
@@ -84,6 +92,8 @@ export function Button({ variant = 'primary', size = '', className = '', childre
 
 // ── Modal ──────────────────────────────────────────────────────────────────
 export function Modal({ open, onClose, title, children, maxWidth = '520px' }) {
+  const titleId = React.useId();
+
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -94,12 +104,22 @@ export function Modal({ open, onClose, title, children, maxWidth = '520px' }) {
   if (!open) return null;
 
   return (
-    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal-content surface-glass" style={{ maxWidth }}>
+    <div
+      className="modal-overlay"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      role="presentation"
+    >
+      <div
+        className="modal-content surface-glass"
+        style={{ maxWidth }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+      >
         {title && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 20px 0' }}>
-            <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>{title}</h2>
-            <button onClick={onClose} className="btn btn-ghost btn-icon btn-sm" aria-label="بستن">✕</button>
+            <h2 id={titleId} style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>{title}</h2>
+            <button onClick={onClose} className="btn btn-ghost btn-icon btn-sm" aria-label="بستن پنجره">✕</button>
           </div>
         )}
         <div style={{ padding: '16px 20px 20px' }}>{children}</div>
@@ -109,12 +129,14 @@ export function Modal({ open, onClose, title, children, maxWidth = '520px' }) {
 }
 
 // ── Loading Spinner ────────────────────────────────────────────────────────
-export function Spinner({ size = 24, color = 'var(--color-primary-400)' }) {
+export function Spinner({ size = 24, color = 'var(--color-primary-400)', label = 'در حال بارگذاری...' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={{ animation: 'spin-slow 1s linear infinite' }}>
-      <circle cx="12" cy="12" r="10" stroke={color} strokeWidth="2.5" strokeOpacity="0.2" />
-      <path d="M12 2a10 10 0 0 1 10 10" stroke={color} strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
+    <span role="status" aria-label={label} style={{ display: 'inline-flex', alignItems: 'center' }}>
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ animation: 'spin-slow 1s linear infinite' }}>
+        <circle cx="12" cy="12" r="10" stroke={color} strokeWidth="2.5" strokeOpacity="0.2" />
+        <path d="M12 2a10 10 0 0 1 10 10" stroke={color} strokeWidth="2.5" strokeLinecap="round" />
+      </svg>
+    </span>
   );
 }
 
@@ -144,24 +166,67 @@ export function ToastContainer() {
   React.useEffect(() => {
     const fn = (t) => {
       setToasts((prev) => [...prev, t]);
-      setTimeout(() => setToasts((prev) => prev.filter((x) => x.id !== t.id)), 3000);
+      // Subtle haptic cue for deaf / hard-of-hearing users on supported devices
+      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+        if (t.type === 'error') navigator.vibrate([120, 60, 120]);
+        else if (t.type === 'warning') navigator.vibrate(100);
+      }
+      setTimeout(() => setToasts((prev) => prev.filter((x) => x.id !== t.id)), 4000);
     };
     toastListeners.add(fn);
     return () => toastListeners.delete(fn);
   }, []);
 
   return (
-    <div style={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 999, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 240 }}>
-      {toasts.map((t) => (
-        <div key={t.id} className="animate-slide-up surface-glass" style={{
-          padding: '10px 18px', borderRadius: 10, fontSize: '0.9rem', fontWeight: 600,
-          color: t.type === 'error' ? '#fb7185' : t.type === 'warning' ? '#fbbf24' : '#34d399',
-          border: `1px solid ${t.type === 'error' ? 'rgba(251,113,133,0.3)' : t.type === 'warning' ? 'rgba(251,191,36,0.3)' : 'rgba(52,211,153,0.3)'}`,
-          textAlign: 'center',
-        }}>
-          {t.type === 'error' ? '⚠️ ' : t.type === 'warning' ? '⚡ ' : '✅ '}{t.message}
-        </div>
-      ))}
+    <div
+      role="region"
+      aria-label="اعلان‌های سیستم"
+      style={{
+        position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)',
+        zIndex: 999, display: 'flex', flexDirection: 'column', gap: 8,
+        minWidth: 260, maxWidth: 'calc(100vw - 32px)',
+      }}
+    >
+      {toasts.map((t) => {
+        const isAlert = t.type === 'error' || t.type === 'warning';
+        const color = t.type === 'error' ? '#fb7185' : t.type === 'warning' ? '#fbbf24' : '#34d399';
+        const borderColor = t.type === 'error'
+          ? 'rgba(251,113,133,0.45)'
+          : t.type === 'warning'
+            ? 'rgba(251,191,36,0.45)'
+            : 'rgba(52,211,153,0.45)';
+        return (
+          <div
+            key={t.id}
+            role={isAlert ? 'alert' : 'status'}
+            aria-live={isAlert ? 'assertive' : 'polite'}
+            aria-atomic="true"
+            className="animate-slide-up surface-glass"
+            style={{
+              padding: '10px 14px', borderRadius: 10, fontSize: '0.9rem', fontWeight: 600,
+              color, border: `1.5px solid ${borderColor}`,
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
+              textAlign: 'right',
+            }}
+          >
+            <span>
+              <span aria-hidden="true">{t.type === 'error' ? '⚠️ ' : t.type === 'warning' ? '⚡ ' : '✅ '}</span>
+              {t.message}
+            </span>
+            <button
+              type="button"
+              onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
+              aria-label="بستن اعلان"
+              style={{
+                background: 'none', border: 'none', color, cursor: 'pointer',
+                fontSize: '0.85rem', padding: '2px 4px', lineHeight: 1, flexShrink: 0,
+              }}
+            >
+              ✕
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
 }

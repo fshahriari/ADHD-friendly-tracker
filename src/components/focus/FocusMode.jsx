@@ -29,8 +29,13 @@ function TimerRing({ progress, displayTime, state, sessionCount }) {
   const strokeColor = colors[state] || 'var(--color-primary-500)';
 
   return (
-    <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-      <svg width={260} height={260} viewBox="0 0 260 260" aria-label={`تایمر: ${displayTime}`}>
+    <div
+      role="timer"
+      aria-live="off"
+      aria-label={`تایمر: ${displayTime}`}
+      style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+    >
+      <svg width={260} height={260} viewBox="0 0 260 260" aria-hidden="true">
         {/* Glow filter */}
         <defs>
           <filter id="glow">
@@ -117,11 +122,14 @@ export default function FocusMode() {
     return () => releaseScreenAwake();
   }, [state]);
 
-  // Fire confetti + haptic on DONE
+  // Fire confetti + visual/haptic alert on DONE (accessible for deaf & hard-of-hearing users)
   useEffect(() => {
     if (state === TIMER_STATES.DONE && !didFireConfetti.current) {
       didFireConfetti.current = true;
       hapticNotification('SUCCESS');
+      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+        navigator.vibrate([200, 100, 200, 100, 300]);
+      }
       confetti({
         particleCount: 120, spread: 80, origin: { y: 0.6 },
         colors: ['var(--color-primary-500)', '#34d399', '#fbbf24', '#fb7185', '#6366f1'],
@@ -131,6 +139,14 @@ export default function FocusMode() {
     }
     if (state !== TIMER_STATES.DONE) didFireConfetti.current = false;
   }, [state]);
+
+  const STATUS_ANNOUNCEMENTS = {
+    [TIMER_STATES.IDLE]: 'تایمر آماده شروع است.',
+    [TIMER_STATES.RUNNING]: 'جلسه تمرکز شروع شد.',
+    [TIMER_STATES.PAUSED]: 'تایمر موقتاً متوقف شد.',
+    [TIMER_STATES.BREAK]: 'زمان استراحت شروع شد.',
+    [TIMER_STATES.DONE]: 'زمان تمرکز تمام شد! آفرین.',
+  };
 
   const handleStart = () => {
     if (task) {
@@ -147,11 +163,35 @@ export default function FocusMode() {
   const DURATION_OPTIONS = [5, 10, 15, 25, 30, 45, 50];
 
   return (
-    <div style={{
-      minHeight: '85dvh', display: 'flex', flexDirection: 'column',
-      alignItems: 'center', justifyContent: 'center', gap: 28, padding: '24px 16px',
-      background: 'radial-gradient(ellipse at center, rgba(var(--accent-glow-rgb),0.08) 0%, transparent 70%)',
-    }}>
+    <div
+      className={state === TIMER_STATES.DONE ? 'a11y-flash-success' : ''}
+      style={{
+        minHeight: '85dvh', display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center', gap: 28, padding: '24px 16px',
+        background: 'radial-gradient(ellipse at center, rgba(var(--accent-glow-rgb),0.08) 0%, transparent 70%)',
+        borderRadius: 16,
+      }}
+    >
+      {/* Screen-reader live status announcement on state changes */}
+      <div className="sr-only" role={state === TIMER_STATES.DONE ? 'alert' : 'status'} aria-live="polite" aria-atomic="true">
+        {STATUS_ANNOUNCEMENTS[state]}
+      </div>
+
+      {/* Prominent visual completion banner for deaf / hard-of-hearing users */}
+      {state === TIMER_STATES.DONE && (
+        <div
+          role="alert"
+          style={{
+            padding: '12px 20px', borderRadius: 12,
+            background: 'rgba(52, 211, 153, 0.16)',
+            border: '2px solid #34d399',
+            color: '#34d399', fontWeight: 700, fontSize: '1rem',
+            textAlign: 'center',
+          }}
+        >
+          <span aria-hidden="true">🎉 </span>زمان تمرکز تمام شد! (اعلان تصویری و لرزشی)
+        </div>
+      )}
       {/* Task info */}
       {task ? (
         <div className="surface-glass animate-fade-in" style={{ padding: '16px 24px', textAlign: 'center', maxWidth: 420, width: '100%' }}>
@@ -181,10 +221,16 @@ export default function FocusMode() {
 
       {/* Duration selector (only when idle) */}
       {state === TIMER_STATES.IDLE && (
-        <div className="animate-fade-in" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <div className="animate-fade-in" role="group" aria-label="انتخاب مدت زمان تمرکز" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
           {DURATION_OPTIONS.map((d) => (
-            <button key={d} onClick={() => task && startFocus(task.id, d)}
-              className="btn btn-ghost btn-sm" style={{ fontSize: '0.8rem', minWidth: 52 }}>
+            <button
+              key={d}
+              onClick={() => task && startFocus(task.id, d)}
+              disabled={!task}
+              aria-label={`شروع تمرکز به مدت ${d} دقیقه`}
+              className="btn btn-ghost btn-sm"
+              style={{ fontSize: '0.8rem', minWidth: 52 }}
+            >
               {d}د
             </button>
           ))}
@@ -196,17 +242,17 @@ export default function FocusMode() {
         {state === TIMER_STATES.IDLE && (
           <button onClick={handleStart} disabled={!task}
             className="btn btn-primary btn-lg" style={{ gap: 10 }}>
-            <Play size={20} /> شروع تمرکز
+            <Play size={20} aria-hidden="true" /> شروع تمرکز
           </button>
         )}
 
         {state === TIMER_STATES.RUNNING && (
           <>
             <button onClick={pause} className="btn btn-ghost btn-lg" style={{ gap: 10 }}>
-              <Pause size={20} /> مکث
+              <Pause size={20} aria-hidden="true" /> مکث
             </button>
-            <button onClick={stop} className="btn btn-ghost" style={{ color: '#64748b' }}>
-              <Square size={16} />
+            <button onClick={stop} aria-label="توقف کامل تایمر" className="btn btn-ghost" style={{ color: 'var(--text-secondary)' }}>
+              <Square size={16} aria-hidden="true" />
             </button>
           </>
         )}
@@ -214,10 +260,10 @@ export default function FocusMode() {
         {state === TIMER_STATES.PAUSED && (
           <>
             <button onClick={resume} className="btn btn-primary btn-lg" style={{ gap: 10 }}>
-              <Play size={20} /> ادامه
+              <Play size={20} aria-hidden="true" /> ادامه
             </button>
-            <button onClick={stop} className="btn btn-ghost" style={{ color: '#64748b' }}>
-              <Square size={16} />
+            <button onClick={stop} aria-label="توقف کامل تایمر" className="btn btn-ghost" style={{ color: 'var(--text-secondary)' }}>
+              <Square size={16} aria-hidden="true" />
             </button>
           </>
         )}
@@ -225,21 +271,21 @@ export default function FocusMode() {
         {state === TIMER_STATES.DONE && (
           <>
             <button onClick={handleMarkDone} className="btn btn-accent btn-lg" style={{ gap: 10 }}>
-              ✅ وظیفه تمام شد!
+              <span aria-hidden="true">✅</span> وظیفه تمام شد!
             </button>
             <button onClick={() => startFocus(task?.id, task?.estimatedMinutes || 25)}
               className="btn btn-ghost btn-lg" style={{ gap: 8 }}>
-              <SkipForward size={16} /> دور بعدی
+              <SkipForward size={16} aria-hidden="true" /> دور بعدی
             </button>
             <button onClick={() => startBreak(5)} className="btn btn-ghost" style={{ gap: 8, color: '#34d399' }}>
-              <Coffee size={16} /> استراحت ۵ دقیقه
+              <Coffee size={16} aria-hidden="true" /> استراحت ۵ دقیقه
             </button>
           </>
         )}
 
         {state === TIMER_STATES.BREAK && (
           <button onClick={stop} className="btn btn-primary btn-lg">
-            ⏭ پایان استراحت
+            <span aria-hidden="true">⏭</span> پایان استراحت
           </button>
         )}
       </div>
@@ -247,15 +293,15 @@ export default function FocusMode() {
       {/* Tips for ADHD */}
       {state === TIMER_STATES.IDLE && (
         <div className="animate-fade-in" style={{ maxWidth: 380, textAlign: 'center' }}>
-          <p style={{ fontSize: '0.8rem', color: '#334155', lineHeight: 1.7, margin: 0 }}>
-            💡 <strong style={{ color: '#64748b' }}>نکته:</strong> فقط روی این یک وظیفه تمرکز کن.
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.7, margin: 0 }}>
+            <span aria-hidden="true">💡 </span><strong style={{ color: 'var(--text-primary)' }}>نکته:</strong> فقط روی این یک وظیفه تمرکز کن.
             اگر ایده‌ای آمد، سریع در تخلیه ذهن بنویس و برگرد.
           </p>
         </div>
       )}
 
       {/* Back button */}
-      <button onClick={() => navigate(-1)} className="btn btn-ghost btn-sm" style={{ color: '#334155' }}>
+      <button onClick={() => navigate(-1)} className="btn btn-ghost btn-sm" style={{ color: 'var(--text-secondary)' }}>
         ← بازگشت
       </button>
     </div>

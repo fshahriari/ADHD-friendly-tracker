@@ -62,7 +62,7 @@ function BottomNav({ onMenuOpen }) {
 }
 
 // ── Mobile Header Bar ─────────────────────────────────────────────────────
-function MobileHeader({ onMenuOpen, pageTitle }) {
+function MobileHeader({ onMenuOpen, drawerOpen, pageTitle }) {
   const { theme } = useSettingsStore();
   const isDark = theme === 'dark';
   const { state, getDisplayTime } = useTimerStore();
@@ -77,17 +77,22 @@ function MobileHeader({ onMenuOpen, pageTitle }) {
         onClick={onMenuOpen}
         className="hamburger-btn"
         aria-label="باز کردن منو"
+        aria-expanded={drawerOpen}
+        aria-controls="mobile-nav-drawer"
         style={{ color: isDark ? '#e2e8f0' : '#1e1b4b' }}
       >
-        <Menu size={22} />
+        <Menu size={22} aria-hidden="true" />
       </button>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{
-          width: 28, height: 28, borderRadius: 8,
-          background: 'linear-gradient(135deg, var(--color-primary-700), var(--color-primary-400))',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem',
-        }}>🎯</div>
+        <div
+          aria-hidden="true"
+          style={{
+            width: 28, height: 28, borderRadius: 8,
+            background: 'linear-gradient(135deg, var(--color-primary-700), var(--color-primary-400))',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem',
+          }}
+        >🎯</div>
         <span style={{
           fontWeight: 700, fontSize: '0.95rem',
           color: isDark ? '#e2e8f0' : '#1e1b4b',
@@ -95,12 +100,16 @@ function MobileHeader({ onMenuOpen, pageTitle }) {
       </div>
 
       {isTimerRunning && (
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 4,
-          color: '#34d399', fontSize: '0.8rem', fontWeight: 700,
-        }}>
-          <Timer size={14} />
-          <span>{getDisplayTime()}</span>
+        <div
+          role="status"
+          aria-label={`تایمر فعال: ${getDisplayTime()}`}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 4,
+            color: '#34d399', fontSize: '0.8rem', fontWeight: 700,
+          }}
+        >
+          <Timer size={14} aria-hidden="true" />
+          <span aria-hidden="true">{getDisplayTime()}</span>
         </div>
       )}
     </header>
@@ -152,7 +161,7 @@ function SidebarContent({ onClose, isDesktop }) {
       </div>
 
       {/* Nav links */}
-      <nav style={{ flex: 1, padding: '12px 10px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <nav aria-label="منوی اصلی برنامه" style={{ flex: 1, padding: '12px 10px', display: 'flex', flexDirection: 'column', gap: 4 }}>
         {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
           <NavLink key={to} to={to} end={to === '/'}
             onClick={!isDesktop ? onClose : undefined}
@@ -169,8 +178,8 @@ function SidebarContent({ onClose, isDesktop }) {
               border: `1px solid ${isActive ? 'rgba(var(--accent-glow-rgb),0.3)' : 'transparent'}`,
             })}>
             {to === '/focus' && isTimerRunning
-              ? <><Timer size={18} color="var(--color-primary-500)" />{label}<span style={{ fontSize: '0.72rem', color: 'var(--color-primary-500)', marginRight: 'auto' }}>{getDisplayTime()}</span></>
-              : <><Icon size={18} />{label}</>
+              ? <><Timer size={18} color="var(--color-primary-500)" aria-hidden="true" />{label}<span style={{ fontSize: '0.72rem', color: 'var(--color-primary-500)', marginRight: 'auto' }}>{getDisplayTime()}</span></>
+              : <><Icon size={18} aria-hidden="true" />{label}</>
             }
           </NavLink>
         ))}
@@ -181,16 +190,20 @@ function SidebarContent({ onClose, isDesktop }) {
         padding: '16px 10px',
         borderTop: `1px solid ${isDark ? '#1a1130' : 'rgba(var(--accent-glow-rgb),0.15)'}`,
       }}>
-        <button onClick={toggleTheme}
+        <button
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'}
+          aria-pressed={theme === 'light'}
           style={{
             width: '100%', display: 'flex', alignItems: 'center', gap: 10,
             padding: '10px 14px', borderRadius: 10,
             border: `1px solid ${isDark ? '#1a1130' : 'rgba(var(--accent-glow-rgb),0.2)'}`,
             background: 'transparent', cursor: 'pointer', fontFamily: 'inherit',
-            color: isDark ? '#64748b' : '#4c4469',
+            color: isDark ? 'var(--text-secondary)' : '#4c4469',
             fontSize: '0.85rem', fontWeight: 600, transition: 'all 150ms',
           }}>
-          {theme === 'dark' ? '☀️ حالت روشن' : '🌙 حالت تاریک'}
+          <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
+          {theme === 'dark' ? 'حالت روشن' : 'حالت تاریک'}
         </button>
       </div>
     </>
@@ -248,6 +261,7 @@ function MobileDrawer({ isOpen, onClose }) {
 
       {/* Drawer panel */}
       <aside
+        id="mobile-nav-drawer"
         className={`sidebar-drawer${isOpen ? ' open' : ''}`}
         style={{
           background: isDark ? 'var(--bg-sidebar-dark, rgba(10,7,20,0.98))' : 'var(--bg-sidebar-light, #ede9fe)',
@@ -255,6 +269,7 @@ function MobileDrawer({ isOpen, onClose }) {
         }}
         aria-hidden={!isOpen}
         role="dialog"
+        aria-modal="true"
         aria-label="منوی اصلی"
       >
         <SidebarContent isDesktop={false} onClose={onClose} />
@@ -286,19 +301,23 @@ export default function AppShell({ children }) {
 
   return (
     <div className="app-layout" dir="rtl">
+      <a href="#main-content" className="skip-link">
+        پرش به محتوای اصلی
+      </a>
+
       {/* Desktop: sticky sidebar */}
       {isDesktop && <DesktopSidebar />}
 
       {/* Mobile: header bar + drawer */}
       {!isDesktop && (
         <>
-          <MobileHeader onMenuOpen={openDrawer} pageTitle={pageTitle} />
+          <MobileHeader onMenuOpen={openDrawer} drawerOpen={drawerOpen} pageTitle={pageTitle} />
           <MobileDrawer isOpen={drawerOpen} onClose={closeDrawer} />
         </>
       )}
 
       {/* Main content */}
-      <main className="app-main">
+      <main id="main-content" tabIndex={-1} className="app-main">
         {children}
       </main>
 

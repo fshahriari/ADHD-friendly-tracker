@@ -73,11 +73,13 @@ export default function AuthPage() {
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
-            <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>ایمیل</label>
+            <label htmlFor="auth-email" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>ایمیل</label>
             <div style={{ position: 'relative' }}>
-              <Mail size={16} style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-secondary)' }} />
+              <Mail size={16} aria-hidden="true" style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-secondary)' }} />
               <input 
+                id="auth-email"
                 type="email" 
+                autoComplete="email"
                 className="input" 
                 style={{ paddingLeft: 40, width: '100%', direction: 'ltr' }} 
                 placeholder="email@example.com"
@@ -89,11 +91,13 @@ export default function AuthPage() {
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>رمز عبور</label>
+            <label htmlFor="auth-password" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>رمز عبور</label>
             <div style={{ position: 'relative' }}>
-              <Lock size={16} style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-secondary)' }} />
+              <Lock size={16} aria-hidden="true" style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-secondary)' }} />
               <input 
+                id="auth-password"
                 type="password" 
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
                 className="input" 
                 style={{ paddingLeft: 40, width: '100%', direction: 'ltr' }} 
                 placeholder="••••••••"
@@ -107,11 +111,13 @@ export default function AuthPage() {
 
           {!isLogin && (
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>تکرار رمز عبور</label>
+              <label htmlFor="auth-password-confirm" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>تکرار رمز عبور</label>
               <div style={{ position: 'relative' }}>
-                <Lock size={16} style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-secondary)' }} />
+                <Lock size={16} aria-hidden="true" style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-secondary)' }} />
                 <input 
+                  id="auth-password-confirm"
                   type="password" 
+                  autoComplete="new-password"
                   className="input" 
                   style={{ paddingLeft: 40, width: '100%', direction: 'ltr' }} 
                   placeholder="••••••••"
