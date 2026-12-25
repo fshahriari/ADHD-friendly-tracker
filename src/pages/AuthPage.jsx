@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Mail, Lock, LogIn, UserPlus } from 'lucide-react';
+import { Mail, Lock, LogIn, UserPlus, HardDrive } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import { Button, toast } from '../components/shared';
 
 export default function AuthPage() {
-  const { login, register } = useAuthStore();
+  const { login, register, enterGuestMode } = useAuthStore();
   
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
@@ -129,7 +129,32 @@ export default function AuthPage() {
           </Button>
         </form>
 
-        <div style={{ textAlign: 'center', marginTop: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ flex: 1, height: 1, background: 'var(--border-subtle, rgba(255,255,255,0.1))' }} />
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>یا</span>
+          <div style={{ flex: 1, height: 1, background: 'var(--border-subtle, rgba(255,255,255,0.1))' }} />
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <Button
+            variant="secondary"
+            size="lg"
+            type="button"
+            onClick={() => {
+              enterGuestMode();
+              toast('وارد حالت محلی شدید — اطلاعات روی دستگاه شما ذخیره می‌شود 💾');
+            }}
+            style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+          >
+            <HardDrive size={16} />
+            ادامه بدون حساب (ذخیره محلی)
+          </Button>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textAlign: 'center', margin: 0, lineHeight: 1.5 }}>
+            بدون نیاز به ثبت‌نام یا اتصال به سرور؛ همه چیز روی همین مرورگر ذخیره می‌شود.
+          </p>
+        </div>
+
+        <div style={{ textAlign: 'center', marginTop: 4 }}>
           <button 
             type="button" 
             onClick={() => setIsLogin(!isLogin)}

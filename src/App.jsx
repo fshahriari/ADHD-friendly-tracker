@@ -115,14 +115,16 @@ export default function App() {
 
     // Auto-sync when coming online
     const handleOnline = async () => {
-      console.log('🔗 Internet reconnected! Syncing local data to Supabase...');
-      // Tasks
-      const localTasks = useTaskStore.getState().tasks;
-      import('./lib/supabase').then(({ supabaseTasks }) => {
-        localTasks.forEach(task => {
-          supabaseTasks.upsert(task).catch(() => {});
+      if (!useAuthStore.getState().user?.isGuest) {
+        console.log('🔗 Internet reconnected! Syncing local data to Supabase...');
+        // Tasks
+        const localTasks = useTaskStore.getState().tasks;
+        import('./lib/supabase').then(({ supabaseTasks }) => {
+          localTasks.forEach(task => {
+            supabaseTasks.upsert(task).catch(() => {});
+          });
         });
-      });
+      }
       calendarSyncService.syncAll().catch(() => {});
     };
     window.addEventListener('online', handleOnline);
